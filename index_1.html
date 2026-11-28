@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Del pensamiento a la prótesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#1b1f2a;--muted:#5b6475;--line:#dde2ea;--blue:#1f6feb;--orange:#d9480f;--dark:#0d1322;--r:16px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Sora,"DM Sans",system-ui,sans-serif;font-weight:600;margin:0;letter-spacing:-.02em;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+html{background:#eef1f6}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 40px}
+.top{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{margin:0 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1}
+.lead{margin:8px 0 0;max-width:720px;color:#394150;font-size:17px}
+.badge{margin:0;padding:6px 12px;border:1px solid #cfd6e2;border-radius:99px;font-size:13px;background:#f8fafd;color:#4a5160;white-space:nowrap}
+.guide{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none;counter-reset:g}
+.guide li{counter-increment:g;display:flex;align-items:center;gap:8px;font-size:14.5px;color:#394150;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 14px 5px 6px}
+.guide li:before{content:counter(g);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12.5px;font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px rgba(20,24,40,.04)}
+.pad{padding:16px 18px}
+/* cerebro */
+.brain{background:radial-gradient(120% 90% at 50% 20%,#1c2742 0,#0c111d 70%);color:#e8ecf5;border-color:#1c2438;overflow:hidden}
+.task-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px 8px}
+.task-bar .lbl{font-size:13.5px;color:#aab4c8;margin-right:2px}
+.seg{border:1px solid #33405c;background:#141c30;color:#d6dcea;border-radius:99px;padding:6px 13px;font-size:14px}
+.seg:hover{border-color:#5b6f9c}
+.seg.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.viewport{position:relative;height:clamp(380px,56vh,560px);touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl.drag{cursor:grabbing}
+.vp-top{position:absolute;left:12px;right:12px;top:6px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;pointer-events:none}
+.hint{font-size:12.5px;color:#9fabc4;background:rgba(10,14,26,.55);padding:4px 10px;border-radius:99px}
+.mode{display:flex;border:1px solid #33405c;border-radius:99px;overflow:hidden;pointer-events:auto;background:#141c30}
+.mode button{border:0;background:none;color:#c4cde0;padding:5px 12px;font-size:13.5px}
+.mode button.on{background:#e8ecf5;color:#0d1322;font-weight:700}
+.vp-views{position:absolute;right:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vbtn{border:1px solid #33405c;background:rgba(20,28,48,.85);color:#c4cde0;border-radius:8px;padding:3px 9px;font-size:12.5px}
+.vbtn:hover{border-color:#6d82b3}
+.vp-legend{position:absolute;left:12px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:62%}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #33405c;background:rgba(20,28,48,.85);color:#dbe1ee;border-radius:99px;padding:3px 10px 3px 7px;font-size:12.5px}
+.chip:hover{border-color:#8aa2de}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cbar{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#c4cde0;background:rgba(10,14,26,.6);padding:6px 10px;border-radius:10px}
+.cbar .g{height:10px;width:230px;max-width:100%;border-radius:5px;border:1px solid #33405c}
+.cbar .l{display:flex;justify-content:space-between}
+#cbar{position:absolute;left:12px;top:44px}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#1b1f2a;font-size:13px;padding:4px 9px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);transform:translate(12px,-34px);white-space:nowrap;display:none;z-index:3}
+.player{display:flex;align-items:center;gap:10px;padding:10px 14px 14px;flex-wrap:wrap;border-top:1px solid #1c2438}
+.play{border:0;background:#fff;color:#0d1322;font-weight:700;border-radius:99px;padding:8px 16px;min-width:158px}
+.play:hover{background:#dfe8ff}
+.player input[type=range]{flex:1;min-width:140px;accent-color:#6ea2ff}
+.tlabel{font-size:13.5px;color:#c4cde0;min-width:170px}
+.tlabel b{color:#fff}
+.player select{background:#141c30;color:#d6dcea;border:1px solid #33405c;border-radius:8px;padding:4px 6px;font-size:13px}
+/* panel derecho */
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.hd h2{font-size:21px}
+.region{display:inline-block;margin-top:2px;font-weight:700;color:var(--blue)}
+.desc{margin:6px 0 0;color:#394150;font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.pill{font-size:13px;background:#eaeef5;border-radius:8px;padding:3px 9px;color:#2b3140}
+.pill b{font-variant-numeric:tabular-nums}
+.pill.tx1{background:#dbe9ff;color:#0b3fa8}
+#chart{display:block;width:100%;height:330px;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#394150;margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:20px;height:0;border-top:3px solid var(--blue)}
+.legend i.d{border-top:2px dashed var(--orange)}
+.legend i.e{border-top:2px dashed #7b8497}
+.legend i.b{height:12px;width:16px;border:0;background:#e8ebf1;border-radius:3px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none}
+.sw input{accent-color:var(--blue);width:17px;height:17px}
+.btn{border:1px solid #cfd4de;background:#fff;border-radius:99px;padding:5px 13px;font-size:14px}
+.btn:hover{background:#f4f6fb}
+.interp{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#f6f8fd;border:1px solid #dbe3f5;font-size:15px}
+details.tbl{margin-top:8px;font-size:13.5px}
+details.tbl summary{cursor:pointer;color:var(--muted)}
+.tscroll{max-height:200px;overflow:auto;margin-top:6px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 10px;text-align:right;border-bottom:1px solid #eee;font-size:13px}
+th{position:sticky;top:0;background:#f1f4f9}
+.handrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#hand{width:190px;height:170px;flex:none}
+.hinfo{flex:1;min-width:210px}
+.hinfo h3{font-size:18px}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#e8ebf1;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:6px}
+.small{font-size:13.5px;color:var(--muted)}
+/* pestañas */
+.tabs{margin-top:16px}
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px 0;border-bottom:1px solid var(--line)}
+.tabbar button{border:0;background:none;padding:9px 14px;border-radius:10px 10px 0 0;font-size:15px;color:var(--muted);border-bottom:3px solid transparent}
+.tabbar button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--blue)}
+.panel{display:none;padding:18px}
+.panel.on{display:block}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:#f5f7fb;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.steps li:before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;margin-bottom:6px}
+.steps b{display:block;margin-bottom:2px}
+.note{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #f5d9bd;font-size:14.5px}
+.note ul{margin:6px 0 0;padding-left:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.two h3{font-size:18px;margin-bottom:6px}
+.seg2{display:inline-flex;border:1px solid #cfd4de;border-radius:99px;overflow:hidden}
+.seg2 button{border:0;background:#fff;padding:5px 14px;font-size:14px}
+.seg2 button.on{background:var(--ink);color:#fff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:10px 0;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.eq{font-family:"Cambria Math",Georgia,serif;font-size:18px;background:#f5f7fb;border-radius:10px;padding:8px 14px;margin:8px 0;overflow-x:auto}
+.ok{color:#0a7a3d;font-weight:700}
+canvas.mini{display:block;width:100%;height:250px}
+input[type=range]{accent-color:var(--blue)}
+@media(max-width:640px){.hint{display:none}.vp-top{justify-content:flex-end}.vp-legend{max-width:100%;bottom:46px}.vp-views{left:12px;right:12px;justify-content:flex-start;bottom:10px}.tlabel{min-width:0;width:100%}.play{min-width:140px}canvas.mini{height:250px}}
+footer{margin-top:22px;color:var(--muted);font-size:13.5px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <p class="eyebrow">Física Moderna · Proyecto final · Universidad Anáhuac México Norte</p>
+    <h1>Del pensamiento a la prótesis</h1>
+    <p class="lead">Una resonancia magnética funcional (RMf) no ve pensamientos: mide cuánta sangre oxigenada llega a cada zona del cerebro. Haz clic en el cerebro y mira la señal BOLD de ese punto. Cuando cruza el umbral, la prótesis recibe la orden de cerrar la mano.</p>
+  </div>
+  <p class="badge">Simulación didáctica · datos sintéticos</p>
+</header>
+<ol class="guide">
+  <li>Elige qué hace el voluntario</li>
+  <li>Pulsa «Iniciar escaneo»</li>
+  <li>Haz clic en el cerebro (o en una zona de la lista) y compara su señal</li>
+</ol>
+
+<div class="stage">
+  <section class="card brain" aria-label="Cerebro en 3D">
+    <div class="task-bar" role="group" aria-label="Tarea del voluntario">
+      <span class="lbl">El voluntario…</span>
+      <button class="seg on" data-task="hand">imagina cerrar la mano derecha</button>
+      <button class="seg" data-task="music">escucha música</button>
+      <button class="seg" data-task="image">mira una imagen</button>
+    </div>
+    <div class="viewport" id="vp">
+      <canvas id="gl" aria-label="Cerebro 3D interactivo"></canvas>
+      <div class="vp-top">
+        <span class="hint">Arrastra para girar · rueda para acercar · clic para medir</span>
+        <div class="mode" role="group" aria-label="Mapa"><button data-mode="zones" class="on">Zonas</button><button data-mode="act">Actividad</button></div>
+      </div>
+      <div id="cbar"></div><div class="vp-legend" id="legend"></div>
+      <div class="vp-views">
+        <button class="vbtn" data-view="left">Lado izq.</button><button class="vbtn" data-view="top">Arriba</button><button class="vbtn" data-view="front">Frente</button><button class="vbtn" data-view="right">Lado der.</button>
+      </div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="player">
+      <button class="play" id="play">▶ Iniciar escaneo</button>
+      <input type="range" id="time" min="0" max="240" step="0.5" value="0" aria-label="Tiempo del escaneo">
+      <span class="tlabel" id="tlabel"></span>
+      <label class="small" style="color:#aab4c8">Velocidad <select id="speed"><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option></select></label>
+    </div>
+  </section>
+
+  <div class="col">
+    <section class="card pad" aria-live="polite">
+      <div class="hd"><div><h2>Señal BOLD del punto elegido</h2><span class="region" id="rname"></span></div></div>
+      <p class="desc" id="rdesc"></p>
+      <div class="pills" id="pills"></div>
+      <canvas id="chart" role="img" aria-label="Gráfica de la señal BOLD contra el tiempo"></canvas>
+      <div class="legend">
+        <span><i></i>Señal medida (simulada)</span><span><i class="e"></i>Respuesta esperada sin ruido</span><span><i class="d"></i>Umbral τ = 1.5 %</span><span><i class="b"></i>Bloques de tarea (20 s)</span>
+      </div>
+      <div class="tools">
+        <label class="sw"><input type="checkbox" id="pre" checked> Preprocesar (suavizado + filtro pasa-altas)</label>
+        <button class="btn" id="rescan">Repetir escaneo (otro ruido)</button>
+      </div>
+      <p class="interp" id="interp"></p>
+      <details class="tbl"><summary>Ver los datos en tabla</summary><div class="tscroll"><table><thead><tr><th>t (s)</th><th>S (u.a.)</th><th>ΔBOLD (%)</th><th>TX</th></tr></thead><tbody id="tbody"></tbody></table></div></details>
+    </section>
+
+    <section class="card pad">
+      <div class="handrow">
+        <svg id="hand" viewBox="0 0 220 200" role="img" aria-label="Mano protésica"></svg>
+        <div class="hinfo">
+          <h3>Prótesis biónica</h3>
+          <p class="small" style="margin:2px 0 8px">Conectada a la zona de la mano de la corteza motora (M1, hemisferio izquierdo): la que se entrenó en el escáner.</p>
+          <div><span class="big" id="hstate">Mano abierta</span></div>
+          <div class="bar" aria-hidden="true"><i id="gbar"></i></div>
+          <div class="small" id="hline"></div>
+          <p class="small" style="margin:8px 0 0">Retraso total desde que empieza la imaginación ≈ 10 s: respuesta hemodinámica (pico a ~5 s) + regla de 2 volúmenes.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="card tabs">
+  <div class="tabbar" role="tablist">
+    <button class="on" data-tab="t1">¿Cómo funciona?</button>
+    <button data-tab="t2">La física del escáner</button>
+    <button data-tab="t3">Matemática del modelo</button>
+    <button data-tab="t4">Validación</button>
+  </div>
+  <div class="panel on" id="t1">
+    <ol class="steps">
+      <li><b>El imán alinea los protones</b>El escáner crea un campo magnético muy intenso B₀. Los protones del agua tienen espín y su energía se desdobla en dos niveles (efecto Zeeman).</li>
+      <li><b>Una onda de radio los excita</b>Un pulso de radiofrecuencia a la frecuencia de Larmor (≈ 127.7 MHz a 3 T) los excita. Al relajarse emiten la señal que capta la antena.</li>
+      <li><b>La sangre modifica la señal (BOLD)</b>Una zona activa recibe más sangre oxigenada. Hay menos desoxihemoglobina (paramagnética), el campo local es más uniforme, los espines se desfasan más despacio y T₂* aumenta: la señal sube ≈ 1–2 %, unos 5 s después.</li>
+      <li><b>Se limpia y se compara con un umbral</b>Suavizado gaussiano y filtro pasa-altas. Se calcula ΔBOLD = (S − S₀)/S₀. Si ΔBOLD ≥ τ = 1.5 % en dos volúmenes seguidos, TX = 1.</li>
+      <li><b>La prótesis obedece</b>TX viaja al microcontrolador y activa el servomotor. El decodificador se entrena en el escáner con ejemplos etiquetados de «reposo» e «imaginar».</li>
+    </ol>
+    <div class="note"><b>Límites que conviene decir en voz alta</b>
+      <ul>
+        <li>La RMf mide flujo y oxigenación de la sangre, no neuronas: es una medida indirecta y con retraso de varios segundos.</li>
+        <li>El entrenamiento ocurre dentro del escáner. Un escáner no se lleva puesto, así que esto no es control cotidiano; muestra qué patrón corresponde a «cerrar la mano».</li>
+        <li>El umbral τ = 1.5 % es una propuesta de este trabajo y no se ha validado en pacientes. Todos los datos de esta página son simulados.</li>
+      </ul></div>
+  </div>
+  <div class="panel" id="t2">
+    <div class="two">
+      <div>
+        <h3>Espín, campo y frecuencia</h3>
+        <p class="small">El protón tiene espín (momento angular S) y por eso un momento magnético μ = γS; son dos magnitudes distintas, ligadas por la razón giromagnética γ.</p>
+        <div class="seg2" id="b0sel"><button data-b="1.5">1.5 T</button><button data-b="3" class="on">3 T</button><button data-b="7">7 T</button></div>
+        <svg id="zeeman" viewBox="0 0 320 190" style="width:100%;max-height:210px"></svg>
+        <dl class="kv" id="zkv"></dl>
+        <div class="eq">ΔE = γħB₀ = h f₀ &nbsp;&nbsp; f₀ = (γ/2π) B₀</div>
+      </div>
+      <div>
+        <h3>Por qué sube la señal: T₂*</h3>
+        <p class="small">La señal decae con el tiempo de eco: S(TE) = S₀ e<sup>−TE/T₂*</sup>. Con más sangre oxigenada hay menos desfase y T₂* es un poco más largo. Mueve TE y mira dónde se nota más.</p>
+        <label class="small">TE = <b id="teval">45</b> ms <input type="range" id="te" min="5" max="120" step="1" value="45" style="width:60%"></label>
+        <canvas class="mini" id="tecv" aria-label="Decaimiento de la señal contra el tiempo de eco"></canvas>
+        <dl class="kv" id="tekv"></dl>
+        <p class="small">Valores ilustrativos a 3 T: T₂*(reposo) = 45 ms; T₂*(activo) ajustado para dar 2 % a TE = 45 ms.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="t3">
+    <div class="two">
+      <div>
+        <h3>1 · Cambio fraccional</h3>
+        <div class="eq">ΔBOLD(t) = [S(t) − S₀] / S₀</div>
+        <p class="small">Ejemplo del reporte: S₀ = 850 u.a. y S(t) = 867 u.a.</p>
+        <div class="eq">(867 − 850) / 850 = 0.020 = 2 %</div>
+        <h3 style="margin-top:14px">2 · Regla de decisión</h3>
+        <div class="eq">TX(x,y,z,t) = 1 si ΔBOLD ≥ τ en dos volúmenes seguidos</div>
+        <p class="small">(x, y, z) es el vóxel, t el tiempo y TX el comando binario que recibe el microcontrolador. τ = 0.015 = 3.3 σ del ruido en reposo.</p>
+      </div>
+      <div>
+        <h3>3 · Modelo lineal general (este punto)</h3>
+        <div class="eq">y(t) = X β + ε &nbsp; con X = [ x(t) &nbsp; 1 ], β = [ β₁ &nbsp; β₀ ]ᵀ</div>
+        <ul class="small" style="padding-left:18px;margin:6px 0">
+          <li><b>y</b>: ΔBOLD medido en el vóxel, 120 volúmenes (120 × 1)</li>
+          <li><b>X</b>: regresor de la tarea x(t) = (bloques ∗ HRF) y una constante (120 × 2)</li>
+          <li><b>β</b>: β₁ es la amplitud de la respuesta y β₀ la línea base · <b>ε</b>: ruido AR(1)</li>
+        </ul>
+        <dl class="kv" id="mkv"></dl>
+        <p class="small">La HRF es una doble gamma con pico a 5 s. El preprocesado añade 4 cosenos de baja frecuencia (corte ≈ 1/120 s) como regresores de deriva.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel" id="t4">
+    <p class="small" style="margin-top:0">Corrida 1 calibra el umbral (τ = 3.3 σ del reposo). Corrida 2, con otro ruido, evalúa con τ ya congelado: así no se evalúa con los mismos datos con los que se calibró. En el cerebro interactivo se usa el τ = 1.5 % propuesto en el reporte; aquí se recalcula con cada semilla para comprobar que 3.3 σ cae cerca de 1.5 %.</p>
+    <div class="tools" style="margin:0 0 8px"><label class="small">Semilla <input type="number" id="vseed" value="1" min="1" style="width:70px"></label><button class="btn" id="vrun">Simular otra semilla</button></div>
+    <div class="two">
+      <div><canvas id="vchart" style="display:block;width:100%;height:300px" role="img" aria-label="Corrida 2 de evaluación"></canvas></div>
+      <div id="vout"></div>
+    </div>
+    <div class="note" style="background:#f3f8ff;border-color:#d5e3fb"><b>Qué es propio de este trabajo</b>
+      <ul><li>Modelo de la señal (HRF doble gamma, ruido AR(1), regresor de tarea) y paradigma de bloques de 20 s del reporte.</li><li>Umbral calibrado con σ del reposo, regla de 2 volúmenes y evaluación en una corrida independiente.</li><li>Cerebro 3D con amplitudes ilustrativas por zona (supuestos didácticos, no datos de un paciente).</li></ul></div>
+  </div>
+</section>
+<footer>Víctor Emanuel Camacho Santillán · David Eduardo Ruiz Alvarez · Dr. Enrique Zamora Gallardo · 4 de diciembre de 2026. Fundamentos y referencias: ver el reporte.</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ===== 1. Parámetros del proyecto (mismos que simulacion_BOLD.py) ===== */
+const TR=2,N=120,S0=850,SIGMA=0.0045,RHO=0.3,TAU=0.015,ZK=3.3;
+const INICIOS=[10,30,50,70,90,110],BLOQUE=10,RETRASO=3,T_END=N*TR,A_M1=0.02;
+const DT=0.1,NF=N*TR/DT;
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=1)=>(Math.abs(v)<0.5*Math.pow(10,-d)?0:v).toFixed(d).replace('-','−');
+
+/* ===== 2. Números aleatorios con semilla ===== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(seed){const r=mulberry32(seed);let sp=null;return function(){if(sp!==null){const s=sp;sp=null;return s;}let u=0;while(u===0)u=r();const v=r(),m=Math.sqrt(-2*Math.log(u));sp=m*Math.sin(2*Math.PI*v);return m*Math.cos(2*Math.PI*v);};}
+function ar1(seed,sigma,rho){const g=gauss(seed),out=new Float64Array(N),k=Math.sqrt(1-rho*rho);let e=0;for(let i=0;i<N+50;i++){e=k*g()+rho*e;if(i>=50)out[i-50]=sigma*e;}return out;}
+
+/* ===== 3. Respuesta hemodinámica ideal x(t) ===== */
+function hrf(t){if(t<=0)return 0;return Math.pow(t,5)*Math.exp(-t)/120-Math.pow(t,15)*Math.exp(-t)/1307674368000/6;}
+const xs=new Float64Array(N),xfine=new Float64Array(NF),us=new Float64Array(N);
+(function(){const K=320,hk=new Float64Array(K);let mx=0;for(let i=0;i<K;i++){hk[i]=hrf(i*DT);mx=Math.max(mx,hk[i]);}for(let i=0;i<K;i++)hk[i]/=mx;
+  const u=new Float64Array(NF);for(let i=0;i<NF;i++)u[i]=(i%400)>=200?1:0;
+  let m=0;for(let i=0;i<NF;i++){let s=0;const jm=Math.min(i,K-1);for(let j=0;j<=jm;j++)s+=u[i-j]*hk[j];xfine[i]=s*DT;if(xfine[i]>m)m=xfine[i];}
+  for(let i=0;i<NF;i++)xfine[i]/=m;
+  for(let k=0;k<N;k++){xs[k]=xfine[k*20];us[k]=u[k*20];}})();
+const REF=new Uint8Array(N);INICIOS.forEach(s=>{for(let i=s+RETRASO;i<s+RETRASO+BLOQUE&&i<N;i++)REF[i]=1;});
+
+/* ===== 4. Mínimos cuadrados (modelo lineal general) ===== */
+function solveLS(cols,y){const p=cols.length,n=y.length,A=[];
+  for(let i=0;i<p;i++){A.push(new Float64Array(2*p));for(let j=0;j<p;j++){let s=0;for(let k=0;k<n;k++)s+=cols[i][k]*cols[j][k];A[i][j]=s;}A[i][p+i]=1;}
+  for(let i=0;i<p;i++){let pv=i;for(let r=i+1;r<p;r++)if(Math.abs(A[r][i])>Math.abs(A[pv][i]))pv=r;const tmp=A[i];A[i]=A[pv];A[pv]=tmp;const d=A[i][i];for(let j=0;j<2*p;j++)A[i][j]/=d;
+    for(let r=0;r<p;r++)if(r!==i){const f=A[r][i];if(f!==0)for(let j=0;j<2*p;j++)A[r][j]-=f*A[i][j];}}
+  const inv=A.map(r=>Array.from(r.slice(p))),xty=cols.map(c=>{let s=0;for(let k=0;k<n;k++)s+=c[k]*y[k];return s;});
+  return{beta:inv.map(r=>r.reduce((s,v,j)=>s+v*xty[j],0)),inv};}
+const ONES=new Float64Array(N).fill(1);
+const DCT=[1,2,3,4].map(k=>{const c=new Float64Array(N);for(let i=0;i<N;i++)c[i]=Math.cos(Math.PI*k*(i+0.5)/N);return c;});
+function fitGLM(y){const cols=[xs,ONES],f=solveLS(cols,y);let ss=0;for(let i=0;i<N;i++){const r=y[i]-f.beta[0]*xs[i]-f.beta[1];ss+=r*r;}
+  const s2=ss/(N-2);return{b1:f.beta[0],b0:f.beta[1],sigma:Math.sqrt(s2),t:f.beta[0]/Math.sqrt(s2*f.inv[0][0])};}
+function highpass(y){const cols=[xs,ONES].concat(DCT),f=solveLS(cols,y),out=new Float64Array(N);
+  for(let i=0;i<N;i++){let d=0;for(let k=0;k<4;k++)d+=f.beta[2+k]*DCT[k][i];out[i]=y[i]-d;}return out;}
+
+/* ===== 5. Serie BOLD de un vóxel ===== */
+function makeSeries(amp,seed,pre){
+  const nA=ar1(seed,SIGMA,RHO),rr=mulberry32(seed+99),d1=0.016+0.006*rr(),ph=rr()*6.28,g=gauss(seed*31+17);
+  const base=new Float64Array(N),drift=new Float64Array(N);let md=0;
+  for(let i=0;i<N;i++){base[i]=amp*xs[i]+nA[i];drift[i]=d1*(i/N)+0.004*Math.sin(2*Math.PI*i/90+ph);md+=drift[i];}
+  md/=N;const y=new Float64Array(N);
+  if(pre){for(let i=0;i<N;i++)y[i]=base[i]+drift[i]-md;}
+  else{for(let i=0;i<N;i++)y[i]=base[i]+drift[i]-md+0.0078*g();}
+  const bold=pre?highpass(y):y,tx=txRule(bold,TAU),exp=new Float64Array(N);
+  for(let i=0;i<N;i++)exp[i]=amp*xs[i];
+  return{bold,tx,exp,amp,stats:evaluate(tx),glm:fitGLM(bold)};}
+function txRule(b,tau){const tx=new Uint8Array(N);for(let i=1;i<N;i++)tx[i]=(b[i]>=tau&&b[i-1]>=tau)?1:0;return tx;}
+function evaluate(tx){let vp=0,fp=0,na=0,nr=0,det=0,lat=0;
+  for(let i=0;i<N;i++){if(REF[i]){na++;if(tx[i])vp++;}else{nr++;if(tx[i])fp++;}}
+  INICIOS.forEach(s=>{for(let k=0;k<BLOQUE&&s+k<N;k++)if(tx[s+k]){det++;lat+=k*TR;break;}});
+  return{vp,fp,nAct:na,nRep:nr,sens:vp/na,fpr:fp/nr,det,lat:det?lat/det:NaN};}
+
+/* ===== 6. Validación: corrida 1 (calibración) y corrida 2 (evaluación) ===== */
+function runValidation(seed){
+  const n1=ar1(seed,SIGMA,0),b1=new Float64Array(N);for(let i=0;i<N;i++)b1[i]=A_M1*xs[i]+n1[i];
+  const rep=[],mes=[];for(let i=0;i<N;i++){if(xs[i]<=0.05)rep.push(b1[i]);if(xs[i]>=0.9)mes.push(b1[i]);}
+  const mu=rep.reduce((a,b)=>a+b,0)/rep.length,sg=Math.sqrt(rep.reduce((a,b)=>a+(b-mu)*(b-mu),0)/(rep.length-1));
+  const tau=Math.round(ZK*sg*1000)/1000,rate=(arr,th)=>arr.filter(v=>v>=th).length/arr.length;
+  const tpr=[],fpr=[];for(let k=0;k<=1200;k++){const th=-0.03+0.06*k/1200;tpr.push(rate(mes,th));fpr.push(rate(rep,th));}
+  tpr.reverse();fpr.reverse();let auc=0;for(let k=1;k<tpr.length;k++)auc+=(fpr[k]-fpr[k-1])*(tpr[k]+tpr[k-1])/2;
+  const n2=ar1(seed+1,SIGMA,RHO),b2=new Float64Array(N);for(let i=0;i<N;i++)b2[i]=A_M1*xs[i]+n2[i];
+  const tx=txRule(b2,tau),ev=evaluate(tx),nul=txRule(ar1(seed+2,SIGMA,RHO),tau).reduce((a,b)=>a+b,0);
+  return{sg,tau,auc,tprC:rate(mes,tau),fprC:rate(rep,tau),b2,tx,ev,nul};}
+function monteCarlo(n){let s=0,f=0,d=0;for(let k=0;k<n;k++){const sd=100+k*3,a=ar1(sd,SIGMA,0),r=[];for(let i=0;i<N;i++)if(xs[i]<=0.05)r.push(A_M1*xs[i]+a[i]);
+  const m=r.reduce((p,q)=>p+q,0)/r.length,sg=Math.sqrt(r.reduce((p,q)=>p+(q-m)*(q-m),0)/(r.length-1)),tau=Math.round(ZK*sg*1000)/1000;
+  const n2=ar1(sd+5000,SIGMA,RHO),b=new Float64Array(N);for(let i=0;i<N;i++)b[i]=A_M1*xs[i]+n2[i];const e=evaluate(txRule(b,tau));s+=e.sens;f+=e.fpr;d+=e.det;}
+  return{sens:s/n,fpr:f/n,det:d/n};}
+
+/* ===== 7. Ruido de Perlin (para los pliegues de la corteza) ===== */
+const perm=new Uint8Array(512);(function(){const p=[];for(let i=0;i<256;i++)p[i]=i;const r=mulberry32(12345);for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));const t=p[i];p[i]=p[j];p[j]=t;}for(let i=0;i<512;i++)perm[i]=p[i&255];})();
+const fade=t=>t*t*t*(t*(t*6-15)+10),lerp=(a,b,t)=>a+(b-a)*t;
+function grad(h,x,y,z){h&=15;const u=h<8?x:y,v=h<4?y:(h===12||h===14?x:z);return((h&1)?-u:u)+((h&2)?-v:v);}
+function noise3(x,y,z){const X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255;x-=Math.floor(x);y-=Math.floor(y);z-=Math.floor(z);
+  const u=fade(x),v=fade(y),w=fade(z),A=perm[X]+Y,AA=perm[A]+Z,AB=perm[A+1]+Z,B=perm[X+1]+Y,BA=perm[B]+Z,BB=perm[B+1]+Z;
+  return lerp(lerp(lerp(grad(perm[AA],x,y,z),grad(perm[BA],x-1,y,z),u),lerp(grad(perm[AB],x,y-1,z),grad(perm[BB],x-1,y-1,z),u),v),
+    lerp(lerp(grad(perm[AA+1],x,y,z-1),grad(perm[BA+1],x-1,y,z-1),u),lerp(grad(perm[AB+1],x,y-1,z-1),grad(perm[BB+1],x-1,y-1,z-1),u),v),w);}
+const sst=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+
+/* ===== 8. Regiones y campo de activación =====
+   Ejes: x+ = lado izquierdo del paciente, y+ = arriba, z+ = frente. */
+const REG=['other','m1','s1','front','par','occ','temp','cereb','stem'];
+const REGTXT={
+ other:['Otras zonas del cerebro','Zona sin función asignada en esta simulación: su señal no cambia con la tarea.'],
+ s1:['Corteza somatosensorial (S1)','Recibe el tacto del cuerpo. Se activa poco al imaginar un movimiento, porque no hay contacto real.'],
+ front:['Corteza frontal y premotora','Planea los movimientos antes de ejecutarlos. Participa de forma moderada al imaginar.'],
+ par:['Corteza parietal','Integra dónde está tu cuerpo en el espacio. Responde un poco más al mirar imágenes.'],
+ occ:['Corteza visual (occipital)','Procesa lo que ves. Es la zona que más se enciende cuando el voluntario mira una imagen.'],
+ temp:['Corteza temporal (auditiva)','Procesa sonidos y música. Se enciende cuando el voluntario escucha música.'],
+ cereb:['Cerebelo','Afina y coordina los movimientos. Se activa de forma moderada al imaginar la mano.'],
+ stem:['Tronco encefálico','Conecta el cerebro con la médula y regula funciones vitales. No se usa para controlar la prótesis.']};
+const unit=v=>{const m=Math.hypot(v[0],v[1],v[2]);return[v[0]/m,v[1]/m,v[2]/m];};
+const C_M1L=unit([0.755,0.629,0.189]);
+const BLOBS=[
+ {c:C_M1L,sg:0.22,sym:0,a:{hand:2.0,music:0.05,image:0.05}},
+ {c:[-C_M1L[0],C_M1L[1],C_M1L[2]],sg:0.22,sym:0,a:{hand:0.5,music:0.05,image:0.05}},
+ {c:unit([0.76,0.64,-0.07]),sg:0.22,sym:0,a:{hand:0.30,music:0.05,image:0.05}},
+ {c:unit([-0.76,0.64,-0.07]),sg:0.22,sym:0,a:{hand:0.12,music:0.05,image:0.05}},
+ {c:unit([0.45,0.40,0.80]),sg:0.42,sym:1,a:{hand:0.8,music:0.25,image:0.35}},
+ {c:unit([0.62,0.60,-0.50]),sg:0.26,sym:1,a:{hand:0.6,music:0.2,image:0.7}},
+ {c:unit([0.30,0.22,-0.93]),sg:0.40,sym:1,a:{hand:0.1,music:0.1,image:2.4}},
+ {c:unit([0.88,-0.10,0.05]),sg:0.34,sym:1,a:{hand:0.05,music:2.1,image:0.35}}];
+const CEREB_A={hand:0.7,music:0.25,image:0.15};
+function fieldAt(n,task){let s=0;for(const b of BLOBS){const x=b.sym?Math.abs(n[0]):n[0];const d=Math.acos(clamp(x*b.c[0]+n[1]*b.c[1]+n[2]*b.c[2],-1,1));s+=b.a[task]*Math.exp(-0.5*Math.pow(d/b.sg,4));}return s;}
+function classify(nx,ny,nz){const ax=Math.abs(nx);if(ny<-0.5)return 0;
+  if(ny<0.08-0.15*nz&&ax>0.42&&nz>-0.6&&nz<0.6)return 6;
+  if(nz<=-0.62)return 5;const q=nz-0.3*(1-ny)+0.05;if(q>=0.30)return 3;if(ny<0)return 0;if(q>=0)return 1;if(q>=-0.26)return 2;return 4;}
+function knob(nx,ny,nz){const d=Math.acos(clamp(Math.abs(nx)*C_M1L[0]+ny*C_M1L[1]+nz*C_M1L[2],-1,1));return d<0.17?(nx>0?1:2):0;}
+
+/* ===== 9. Geometría del cerebro ===== */
+function shapeAt(nx,ny,nz){
+  const wf=1-0.18*sst(nz,0.1,1)-0.08*sst(-nz,0.3,1),hf=0.70+0.30*sst(ny,-0.35,0.15);
+  let s=1;
+  s+=0.06*Math.exp(-Math.pow((ny+0.30)/0.26,2))*sst(Math.abs(nx),0.35,0.8)*Math.exp(-Math.pow(nz/0.6,2));
+  s-=0.20*Math.exp(-Math.pow(nx/0.075,2))*sst(ny,-0.5,0.2);
+  const X0=0.8*nx*wf,Y0=0.6*hf*ny,Z0=nz;
+  const q=nz-0.3*(1-ny)+0.05;
+  const gc=Math.exp(-Math.pow(q/0.022,2))*sst(ny,0.15,0.4)*sst(Math.abs(nx),0.18,0.4);
+  const gs=Math.exp(-Math.pow((ny-(0.07-0.15*nz))/0.03,2))*sst(Math.abs(nx),0.35,0.6)*sst(nz,-0.6,-0.3)*(1-sst(nz,0.45,0.65));
+  const w1=noise3(X0*1.9+11.3,Y0*1.9+3.7,Z0*1.9+8.1),w2=noise3(X0*1.9+41.7,Y0*1.9+19.1,Z0*1.9+2.9),w3=noise3(X0*1.9+7.7,Y0*1.9+31.3,Z0*1.9+27.5);
+  const n1=noise3(X0*4.4+w1*1.1,Y0*4.4+w2*1.1,Z0*4.4+w3*1.1),g1=Math.exp(-n1*n1/(2*0.22*0.22));
+  const n2=noise3(X0*6.5+3.3,Y0*6.5+1.9,Z0*6.5+7.1),g2=0.45*Math.exp(-n2*n2/(2*0.2*0.2));
+  const fold=1-(1-g1)*(1-g2),G=clamp(Math.max(fold*0.9,gc,gs),0,1);
+  s-=0.07*fold+0.08*gc+0.09*gs;s+=0.012*noise3(X0*3,Y0*3,Z0*3);
+  return[X0*s,Y0*s,Z0*s,G];}
+function sphereMesh(R,S,fn){
+  const nV=2+(R-1)*S,pos=new Float32Array(nV*3),dir=new Float32Array(nV*3),extra=new Float32Array(nV);
+  const put=(v,nx,ny,nz)=>{const r=fn(nx,ny,nz);pos[3*v]=r[0];pos[3*v+1]=r[1];pos[3*v+2]=r[2];extra[v]=r[3];dir[3*v]=nx;dir[3*v+1]=ny;dir[3*v+2]=nz;};
+  put(0,0,0,1);
+  for(let i=1;i<R;i++){const th=Math.PI*i/R,st=Math.sin(th),ct=Math.cos(th);for(let j=0;j<S;j++){const ph=2*Math.PI*j/S;put(1+(i-1)*S+j,st*Math.cos(ph),st*Math.sin(ph),ct);}}
+  put(nV-1,0,0,-1);
+  const idx=[],ring=(i,j)=>1+(i-1)*S+(j%S);
+  for(let j=0;j<S;j++)idx.push(0,ring(1,j),ring(1,j+1));
+  for(let i=1;i<R-1;i++)for(let j=0;j<S;j++){const a=ring(i,j),b=ring(i+1,j),c=ring(i,j+1),d=ring(i+1,j+1);idx.push(a,b,c,c,b,d);}
+  for(let j=0;j<S;j++)idx.push(nV-1,ring(R-1,j+1),ring(R-1,j));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  return{g,pos,dir,extra,nV};}
+function cerebShape(nx,ny,nz){const X=nx*0.46,Y=ny*0.22,Z=nz*0.30;
+  const f=1+0.025*Math.sin(Y*75+3*noise3(X*4,Y*4,Z*4))-0.05*Math.exp(-Math.pow(nx/0.06,2));
+  return[X*f,Y*f-0.40,Z*f-0.58,0.5+0.5*Math.sin(Y*75)];}
+
+const ZC={other:'#d9c1bb',m1:'#4f8cff',m1k:'#1646c8',s1:'#2bb6a3',front:'#a98bf5',par:'#f2b24a',occ:'#f06fa4',temp:'#52c987',cereb:'#8a97ad',stem:'#6b7488'};
+const rgb=h=>{const c=parseInt(h.slice(1),16);return[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];};
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const NEUT=rgb('#c8aaa6'),ACTBASE=[0.56,0.5,0.52];
+const HEAT=[[0.5,0.1,0.16],[0.86,0.15,0.15],[0.98,0.45,0.09],[0.99,0.88,0.28],[1,0.98,0.88]];
+const HLUT=[];for(let i=0;i<256;i++){const p=i/255*(HEAT.length-1),k=Math.min(HEAT.length-2,Math.floor(p));HLUT.push(mix(HEAT[k],HEAT[k+1],p-k));}
+const A_LO=0.25,A_HI=2.8;
+const heatCss=()=>'linear-gradient(90deg,'+HLUT.filter((_,i)=>i%32===0||i===255).map((c,i,a)=>`rgb(${c.map(v=>Math.round(v*255)).join(',')}) ${Math.round(i/(a.length-1)*100)}%`).join(',')+')';
+
+/* Construye una malla con sus datos por vértice */
+function makePart(key,built,regionFn,Ffn){
+  const nV=built.nV,tasks=['hand','music','image'],F={hand:new Float32Array(nV),music:new Float32Array(nV),image:new Float32Array(nV)};
+  const reg=new Uint8Array(nV),kn=new Uint8Array(nV),zone=new Float32Array(nV*3),shade=new Float32Array(nV);
+  for(let v=0;v<nV;v++){const nx=built.dir[3*v],ny=built.dir[3*v+1],nz=built.dir[3*v+2],r=regionFn(v,nx,ny,nz);reg[v]=r;
+    kn[v]=r===1?knob(nx,ny,nz):0;const base=rgb(kn[v]?ZC.m1k:ZC[REG[r]]);const z=r===0?NEUT:mix(NEUT,base,kn[v]?0.9:0.66);
+    zone[3*v]=z[0];zone[3*v+1]=z[1];zone[3*v+2]=z[2];shade[v]=1-0.5*built.extra[v];
+    for(const t of tasks)F[t][v]=Ffn(v,nx,ny,nz,t);}
+  const col=new Float32Array(nV*3);built.g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  return Object.assign({key,col,F,reg,kn,zone,shade},built);}
+
+/* ===== 10. Escena 3D ===== */
+const glc=$('#gl'),vp=$('#vp'),tip=$('#tip');
+const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,0.1,50);
+scene.add(camera);scene.add(new THREE.HemisphereLight(0xffffff,0x40506e,0.78));
+const key=new THREE.DirectionalLight(0xffffff,0.85);key.position.set(1.2,1.6,2);camera.add(key);
+const brain=makePart('brain',sphereMesh(190,280,shapeAt),(v,nx,ny,nz)=>classify(nx,ny,nz),(v,nx,ny,nz,t)=>fieldAt([nx,ny,nz],t));
+const cereb=makePart('cereb',sphereMesh(70,110,cerebShape),()=>7,(v,nx,ny,nz,t)=>CEREB_A[t]);
+const stemG=new THREE.CylinderGeometry(0.11,0.08,0.55,24,6);stemG.rotateX(0.35);stemG.translate(0,-0.58,-0.2);
+const stem=makePart('stem',{g:stemG,pos:stemG.attributes.position.array,dir:new Float32Array(stemG.attributes.position.count*3),extra:new Float32Array(stemG.attributes.position.count),nV:stemG.attributes.position.count},()=>8,()=>0);
+const parts=[brain,cereb,stem];
+const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.62,metalness:0});
+const meshes=parts.map(p=>{const m=new THREE.Mesh(p.g,mat);m.userData.part=p;scene.add(m);return m;});
+const marker=new THREE.Group();
+marker.add(new THREE.Mesh(new THREE.RingGeometry(0.055,0.078,40),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide})));
+marker.add(new THREE.Mesh(new THREE.SphereGeometry(0.03,16,12),new THREE.MeshBasicMaterial({color:0x1f6feb})));
+scene.add(marker);
+
+const cam={yaw:1.15,pitch:0.42,R:3.7,tgt:new THREE.Vector3(0,-0.05,-0.05)};let anim=null;
+function placeCamera(){const k=Math.max(1,0.98/camera.aspect),R=cam.R*k,cp=Math.cos(cam.pitch);
+  camera.position.set(cam.tgt.x+R*Math.sin(cam.yaw)*cp,cam.tgt.y+R*Math.sin(cam.pitch),cam.tgt.z+R*Math.cos(cam.yaw)*cp);camera.lookAt(cam.tgt);}
+function resize(){const w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(vp);
+function flyTo(yaw,pitch,R){const d=((yaw-cam.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;anim={y0:cam.yaw,dy:d,p0:cam.pitch,p1:pitch,r0:cam.R,r1:R||cam.R,t0:performance.now()};}
+document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{const v=b.dataset.view;
+  if(v==='left')flyTo(Math.PI/2,0.1);else if(v==='right')flyTo(-Math.PI/2,0.1);else if(v==='front')flyTo(0,0.1);else flyTo(cam.yaw,1.4);});
+
+/* selección por clic */
+const ray=new THREE.Raycaster();
+function pick(cx,cy){const r=glc.getBoundingClientRect();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-((cy-r.top)/r.height)*2+1},camera);
+  const h=ray.intersectObjects(meshes,false)[0];if(!h)return null;const p=h.object.userData.part;let best=h.face.a,bd=1e9;
+  for(const vi of[h.face.a,h.face.b,h.face.c]){const d=Math.hypot(p.pos[3*vi]-h.point.x,p.pos[3*vi+1]-h.point.y,p.pos[3*vi+2]-h.point.z);if(d<bd){bd=d;best=vi;}}
+  return{part:p,v:best};}
+function describe(p,v){
+  const r=REG[p.reg[v]],k=p.kn[v],hemi=p.pos[3*v]>=0?'izquierdo':'derecho',tail=' · hemisferio '+hemi;let name,desc;
+  if(r==='m1'){
+    if(k===1){name='Corteza motora (M1) · zona de la mano derecha';desc='Aquí nace la orden de mover la mano derecha. Se enciende al imaginar el movimiento aunque la mano no se mueva: es la señal que lee la prótesis.';}
+    else if(k===2){name='Corteza motora (M1) · zona de la mano izquierda';desc='Cada hemisferio manda a la mano opuesta. Al imaginar la mano derecha, esta zona se activa solo un poco.';}
+    else{name='Corteza motora (M1) · otra parte del cuerpo'+tail;desc='Controla otras partes del cuerpo (brazo, pierna, cara). Para la mano derecha busca la zona azul intensa del hemisferio izquierdo.';}
+  }else{name=REGTXT[r][0];desc=REGTXT[r][1];if(['s1','front','par','occ','temp'].includes(r))name+=tail;}
+  return{r,k,name,desc,hemi,x:-p.pos[3*v]*85,y:p.pos[3*v+2]*85,z:p.pos[3*v+1]*85+8};}
+function placeMarker(p,v){const n=p.g.attributes.normal.array;marker.position.set(p.pos[3*v]+n[3*v]*0.035,p.pos[3*v+1]+n[3*v+1]*0.035,p.pos[3*v+2]+n[3*v+2]*0.035);}
+function selectVertex(p,v,fly){state.sel={part:p,v};placeMarker(p,v);if(fly){const x=p.pos[3*v],y=p.pos[3*v+1],z=p.pos[3*v+2],m=Math.hypot(x,y,z)||1;flyTo(Math.atan2(x,z),clamp(Math.asin(y/m),-0.5,1.1));}recompute();}
+
+/* ratón / tacto */
+const ptrs=new Map();let moved=false,down=null,pinch0=1,R0=1;
+const pdist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;};
+glc.addEventListener('pointerdown',e=>{glc.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;down={x:e.clientX,y:e.clientY};anim=null;if(ptrs.size===2){pinch0=pdist();R0=cam.R;}});
+glc.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)){hover(e);return;}
+  const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>4){moved=true;glc.classList.add('drag');tip.style.display='none';}
+    if(moved){cam.yaw-=dx*0.008;cam.pitch=clamp(cam.pitch+dy*0.008,-1.45,1.45);}}
+  else if(ptrs.size===2){moved=true;cam.R=clamp(R0*pinch0/pdist(),2.6,8);}});
+function endPtr(e){const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);glc.classList.remove('drag');
+  if(e.type==='pointerup'&&had&&!moved&&ptrs.size===0){const h=pick(e.clientX,e.clientY);if(h)selectVertex(h.part,h.v,false);}}
+glc.addEventListener('pointerup',endPtr);glc.addEventListener('pointercancel',endPtr);
+glc.addEventListener('pointerleave',()=>{tip.style.display='none';});
+glc.addEventListener('wheel',e=>{e.preventDefault();anim=null;cam.R=clamp(cam.R*Math.exp(e.deltaY*0.001),2.6,8);},{passive:false});
+let hvT=0;
+function hover(e){if(e.pointerType==='touch')return;const now=performance.now();if(now-hvT<70)return;hvT=now;
+  const h=pick(e.clientX,e.clientY);if(!h){tip.style.display='none';return;}
+  const r=vp.getBoundingClientRect();tip.textContent=describe(h.part,h.v).name;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.display='block';}
+
+/* ===== 11. Estado y colores del cerebro ===== */
+const state={task:'hand',mode:'zones',pre:true,scan:1,t:0,playing:false,speed:8,sel:null,series:null,roi:null};
+let dirtyColors=true,dirtyLive=true;
+function updateColors(){
+  const act=state.mode==='act',xv=xfine[Math.min(NF-1,Math.round(state.t/DT))],task=state.task;
+  for(const p of parts){const c=p.col,z=p.zone,sh=p.shade,F=p.F[task],n=p.nV;
+    for(let v=0;v<n;v++){let r,g,b;const s=sh[v],i3=3*v;
+      if(!act){r=z[i3]*s;g=z[i3+1]*s;b=z[i3+2]*s;}
+      else{const a=F[v]*xv;r=ACTBASE[0]*s;g=ACTBASE[1]*s;b=ACTBASE[2]*s;
+        if(a>A_LO){const h=HLUT[Math.min(255,Math.round((a-A_LO)/(A_HI-A_LO)*255))],k=0.8+0.2*s,w=Math.min(1,(a-A_LO)/0.25);
+          r+=(h[0]*k-r)*w;g+=(h[1]*k-g)*w;b+=(h[2]*k-b)*w;}}
+      c[i3]=r;c[i3+1]=g;c[i3+2]=b;}
+    p.g.attributes.color.needsUpdate=true;}}
+
+let last=performance.now();
+function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(state.playing){state.t=Math.min(T_END,state.t+dt*state.speed);if(state.t>=T_END){state.playing=false;}timeChanged();}
+  if(anim){const k=clamp((now-anim.t0)/700,0,1),e=k*k*(3-2*k);cam.yaw=anim.y0+anim.dy*e;cam.pitch=anim.p0+(anim.p1-anim.p0)*e;cam.R=anim.r0+(anim.r1-anim.r0)*e;if(k>=1)anim=null;}
+  placeCamera();marker.lookAt(camera.position);marker.scale.setScalar(1+0.1*Math.sin(now/180));
+  if(dirtyColors){updateColors();dirtyColors=false;}
+  if(dirtyLive){drawLive();dirtyLive=false;}
+  handStep();
+  renderer.render(scene,camera);requestAnimationFrame(frame);}
+function timeChanged(){$('#time').value=state.t;dirtyColors=true;dirtyLive=true;}
+
+/* ===== 12. Gráfica BOLD (canvas 2D) ===== */
+const INK='#1b1f2a',MUTE='#5b6475',BLUE='#1f6feb',ORG='#d9480f';
+function drawBold(cv,o){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const L=46,Rr=14,T=22,TXH=42,AX=30,PH=H-T-TXH-AX-6;
+  let mn=1e9,mx=-1e9;for(let i=0;i<N;i++){const v=o.bold[i]*100;if(v<mn)mn=v;if(v>mx)mx=v;}
+  const lo=Math.min(-2,Math.floor(mn)),hi=Math.max(4,Math.ceil(mx)),step=(hi-lo)>8?2:1;
+  const X=t=>L+(W-L-Rr)*t/T_END,Y=v=>T+PH*(1-(v-lo)/(hi-lo)),ci=o.cursor>=T_END?N-1:Math.min(N-1,Math.floor(o.cursor/TR));
+  g.font='12px "DM Sans",system-ui,sans-serif';g.textBaseline='middle';
+  g.fillStyle='#e8ebf1';INICIOS.forEach(s=>g.fillRect(X(s*TR),T,X((s+BLOQUE)*TR)-X(s*TR),PH+TXH+10));
+  g.fillStyle=MUTE;g.textAlign='left';g.fillText('tarea',X(INICIOS[0]*TR)+4,T-9);
+  g.lineWidth=1;g.textAlign='right';
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g.strokeStyle=v===0?'#b9bfcc':'#e6eaf0';g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rr,Y(v));g.stroke();g.fillStyle=MUTE;g.fillText(v+'',L-7,Y(v));}
+  g.save();g.translate(12,T+PH/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=MUTE;g.fillText('ΔBOLD (%)',0,0);g.restore();
+  if(o.exp){g.strokeStyle='#7b8497';g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();for(let i=0;i<N;i++){const x=X(i*TR),y=Y(o.exp[i]*100);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.setLineDash([]);}
+  g.strokeStyle=ORG;g.lineWidth=1.8;g.setLineDash([7,4]);g.beginPath();g.moveTo(L,Y(o.tau*100));g.lineTo(W-Rr,Y(o.tau*100));g.stroke();g.setLineDash([]);
+  g.fillStyle=INK;g.textAlign='left';g.fillText('τ = '+fmt(o.tau*100,1)+' %',L+6,Y(o.tau*100)-9);
+  const line=(a,b,al)=>{g.globalAlpha=al;g.strokeStyle=BLUE;g.lineWidth=2;g.lineJoin='round';g.beginPath();for(let i=a;i<=b;i++){const x=X(i*TR),y=Y(o.bold[i]*100);i===a?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();g.globalAlpha=1;};
+  line(0,N-1,0.2);if(ci>0)line(0,ci,1);
+  for(let i=0;i<=ci;i++)if(o.tx[i]){g.fillStyle=BLUE;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(X(i*TR),Y(o.bold[i]*100),4,0,7);g.fill();g.stroke();}
+  if(o.cursor<T_END){g.strokeStyle=INK;g.lineWidth=1;g.beginPath();g.moveTo(X(o.cursor),T);g.lineTo(X(o.cursor),T+PH+TXH+10);g.stroke();}
+  /* tira TX(t) */
+  const y0=T+PH+14,y1=y0+TXH-14;g.fillStyle=MUTE;g.textAlign='right';g.fillText('1',L-7,y0);g.fillText('0',L-7,y1);g.fillText('TX',L-30,(y0+y1)/2);
+  g.strokeStyle='#d5d9e2';g.lineWidth=1;g.beginPath();g.moveTo(L,y1);g.lineTo(W-Rr,y1);g.stroke();
+  g.strokeStyle=BLUE;g.lineWidth=2;g.beginPath();for(let i=0;i<=ci;i++){const x0=X(i*TR),x1=X((i+1)*TR),y=o.tx[i]?y0:y1;i?g.lineTo(x0,y):g.moveTo(x0,y);g.lineTo(x1,y);}g.stroke();
+  g.fillStyle=MUTE;g.textAlign='center';const ya=T+PH+TXH+18;
+  for(let t=0;t<=T_END;t+=40){g.fillText(t+'',X(t),ya);}g.fillText('Tiempo (s)',(L+W-Rr)/2,ya+13);
+  if(o.hov!=null&&o.hov>=0){const i=o.hov,x=X(i*TR);g.strokeStyle='#8a93a6';g.lineWidth=1;g.beginPath();g.moveTo(x,T);g.lineTo(x,T+PH);g.stroke();
+    g.fillStyle=BLUE;g.beginPath();g.arc(x,Y(o.bold[i]*100),4.5,0,7);g.fill();
+    const s='t = '+i*TR+' s · ΔBOLD = '+fmt(o.bold[i]*100,2)+' % · TX = '+o.tx[i],w=g.measureText(s).width+16,bx=clamp(x-w/2,L,W-Rr-w);
+    g.fillStyle='#fff';g.strokeStyle='#cfd4de';g.beginPath();g.rect(bx,T+2,w,22);g.fill();g.stroke();g.fillStyle=INK;g.textAlign='left';g.fillText(s,bx+8,T+13);}
+}
+function chartHover(cv,getOpts,redraw){
+  cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),L=46,Rr=14,t=(e.clientX-r.left-L)/(r.width-L-Rr)*T_END;cv._hov=t<0||t>T_END?-1:Math.min(N-1,Math.round(t/TR));redraw();});
+  cv.addEventListener('pointerleave',()=>{cv._hov=-1;redraw();});}
+
+/* ===== 13. Mano protésica ===== */
+const handSvg=$('#hand'),FING=[{x:80,L:56},{x:103,L:66},{x:126,L:60},{x:149,L:46}];
+handSvg.innerHTML='<defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#eef1f7"/><stop offset="1" stop-color="#b6c0d4"/></linearGradient></defs>'
+ +'<rect x="62" y="94" width="108" height="86" rx="26" fill="url(#mg)" stroke="#8a96ad" stroke-width="2"/>'
+ +'<text x="116" y="170" text-anchor="middle" font-size="11" fill="#5b6475">servo</text><circle cx="116" cy="150" r="9" fill="#fff" stroke="#8a96ad" stroke-width="2"/><line id="srv" x1="116" y1="150" x2="116" y2="141" stroke="#1f6feb" stroke-width="3" stroke-linecap="round"/>'
+ +'<g id="th"><rect x="-10" y="-50" width="20" height="60" rx="10" fill="url(#mg)" stroke="#8a96ad" stroke-width="2"/><line x1="-10" x2="10" y1="-26" y2="-26" stroke="#8a96ad"/></g>'
+ +FING.map((f,i)=>`<g id="f${i}"><rect x="-10" y="${-f.L}" width="20" height="${f.L+10}" rx="10" fill="url(#mg)" stroke="#8a96ad" stroke-width="2"/><line x1="-10" x2="10" y1="${-f.L*0.36}" y2="${-f.L*0.36}" stroke="#8a96ad"/><line x1="-10" x2="10" y1="${-f.L*0.68}" y2="${-f.L*0.68}" stroke="#8a96ad"/></g>`).join('');
+let grip=0,lastGrip=-1;
+function setGrip(g){FING.forEach((f,i)=>$('#f'+i).setAttribute('transform',`translate(${f.x},${100+g*38}) scale(1,${(1-0.6*g).toFixed(3)})`));
+  $('#th').setAttribute('transform',`translate(68,156) rotate(${(-58+g*85).toFixed(1)})`);$('#srv').setAttribute('transform',`rotate(${(g*120).toFixed(0)} 116 150)`);
+  $('#gbar').style.width=(g*100).toFixed(0)+'%';}
+function handStep(){const vi=state.t>=T_END?N-1:Math.floor(state.t/TR),tx=state.roi&&state.t>0?state.roi.tx[vi]:0;
+  grip+=(tx-grip)*0.12;if(Math.abs(grip-tx)<0.004)grip=tx;
+  if(Math.abs(grip-lastGrip)>0.002){lastGrip=grip;setGrip(grip);
+    $('#hstate').textContent=grip>0.85?'Mano cerrada':grip<0.15?'Mano abierta':'Moviéndose…';
+    $('#hline').textContent='TX = '+tx+' · servomotor: '+(tx?'cerrar':'abrir')+' · agarre '+Math.round(grip*100)+' %';}}
+
+/* ===== 14. Pestaña de física: Zeeman y T2* ===== */
+const H_EV=4.135667696e-15,KT_EV=8.617333e-5*310,GAM=42.577;
+let B0=3;
+function drawZeeman(){const f0=GAM*B0,gap=16*B0,y0=162,ye=y0-gap;
+  const pol=H_EV*f0*1e6/(2*KT_EV)*1e6;
+  $('#zeeman').innerHTML=`<line x1="40" x2="190" y1="${y0}" y2="${y0}" stroke="#1b1f2a" stroke-width="3"/><line x1="40" x2="190" y1="${ye}" y2="${ye}" stroke="#1b1f2a" stroke-width="3"/>
+  <text x="196" y="${y0+4}" font-size="12" fill="#5b6475">baja energía (paralelo a B₀)</text><text x="196" y="${ye+4}" font-size="12" fill="#5b6475">alta energía (antiparalelo)</text>
+  <line x1="62" x2="62" y1="${y0-4}" y2="${ye+4}" stroke="${ORG}" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z" fill="${ORG}"/></marker></defs>
+  <text x="70" y="${(y0+ye)/2+4}" font-size="13" fill="${INK}">ΔE</text>
+  <text x="100" y="${y0-8}" font-size="16" fill="${BLUE}">↑ ↑ ↑ ↑ ↑ ↑</text><text x="115" y="${ye-8}" font-size="16" fill="#7b8497">↓ ↓ ↓</text>
+  <text x="40" y="${Math.max(18,ye-30)}" font-size="12" fill="${INK}">B₀ = ${B0} T → pulso de RF a ${fmt(f0,1)} MHz</text>`;
+  $('#zkv').innerHTML=`<dt>Frecuencia de Larmor f₀</dt><dd>${fmt(f0,1)} MHz</dd><dt>Separación ΔE = h f₀</dt><dd>${fmt(H_EV*f0*1e12,3)} µeV</dd><dt>Exceso de espines alineados</dt><dd>≈ ${fmt(pol,1)} por millón</dd>`;}
+const TE_R=45,TE_A=45/(1-Math.log(1.02));
+function drawTE(){const te=+$('#te').value;$('#teval').textContent=te;
+  const cv=$('#tecv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.font='12px "DM Sans",sans-serif';
+  const L=40,Rr=10,hh=(H-56)/2,X=t=>L+(W-L-Rr)*t/120;
+  const panel=(top,ymax,fns,lab,cols,dash)=>{const Y=v=>top+hh*(1-v/ymax);g.strokeStyle='#e6eaf0';g.lineWidth=1;g.fillStyle=MUTE;g.textAlign='right';g.textBaseline='middle';
+    [0,0.5,1].forEach(k=>{const v=ymax*k;g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rr,Y(v));g.stroke();g.fillText(fmt(v,ymax<1?2:1),L-5,Y(v));});
+    fns.forEach((f,j)=>{g.strokeStyle=cols[j];g.lineWidth=2;g.setLineDash(dash[j]?[6,4]:[]);g.beginPath();for(let t=0;t<=120;t++){const x=X(t),y=Y(f(t));t?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});g.setLineDash([]);
+    g.fillStyle=INK;g.textAlign='right';g.fillText(lab,W-Rr-6,top+8);g.strokeStyle=INK;g.beginPath();g.moveTo(X(te),top);g.lineTo(X(te),top+hh);g.stroke();return Y;};
+  panel(6,1,[t=>Math.exp(-t/TE_R),t=>Math.exp(-t/TE_A)],'S/S₀: reposo (continua) y activo (rayas)',[MUTE,ORG],[0,1]);
+  const dS=t=>100*(Math.exp(-t/TE_A)-Math.exp(-t/TE_R)),mxv=dS(Math.log(TE_A/TE_R)/(1/TE_R-1/TE_A));
+  panel(6+hh+20,Math.ceil(mxv*10)/10,[dS],'Contraste (activo − reposo), % de S₀',[BLUE],[0]);
+  g.fillStyle=MUTE;g.textAlign='center';[0,30,60,90,120].forEach(t=>g.fillText(t+'',X(t),H-20));g.fillText('TE (ms)',(L+W-Rr)/2,H-6);
+  const sr=Math.exp(-te/TE_R),sa=Math.exp(-te/TE_A),teo=Math.log(TE_A/TE_R)/(1/TE_R-1/TE_A);
+  $('#tekv').innerHTML=`<dt>S(reposo), S(activo)</dt><dd>${fmt(sr,3)} S₀, ${fmt(sa,3)} S₀</dd><dt>ΔBOLD en este TE</dt><dd>${fmt((sa/sr-1)*100,2)} %</dd><dt>TE con mayor contraste</dt><dd>≈ ${fmt(teo,1)} ms (≈ T₂*)</dd>`;}
+
+/* ===== 15. Pestaña de validación ===== */
+let valRes=null,mcRes=null;
+function drawVal(){if(!valRes)return;const cv=$('#vchart'),e=new Float64Array(N);for(let i=0;i<N;i++)e[i]=A_M1*xs[i];
+  drawBold(cv,{bold:valRes.b2,exp:e,tx:valRes.tx,tau:valRes.tau,cursor:T_END+1,hov:cv._hov});}
+function renderVal(){const seed=Math.max(1,Math.round(+$('#vseed').value||1));valRes=runValidation(seed);if(!mcRes)mcRes=monteCarlo(500);const r=valRes,e=r.ev;
+  $('#vout').innerHTML=`<h3 style="font-size:17px">Corrida 1 · calibración</h3><dl class="kv"><dt>σ del reposo</dt><dd>${fmt(r.sg*100,3)} %</dd><dt>Umbral τ = 3.3 σ</dt><dd>${fmt(r.tau*100,1)} %</dd><dt>Área bajo la curva ROC</dt><dd>${fmt(r.auc,3)}</dd></dl>
+  <h3 style="font-size:17px">Corrida 2 · evaluación con τ congelado</h3><dl class="kv"><dt>Sensibilidad por volumen</dt><dd>${e.vp}/${e.nAct} = ${fmt(e.sens*100,1)} %</dd><dt>Falsos positivos</dt><dd>${e.fp}/${e.nRep} = ${fmt(e.fpr*100,1)} % ${e.fpr<0.05?'<span class="ok">✓ menor a 5 %</span>':'✗ mayor a 5 %'}</dd><dt>Bloques detectados</dt><dd>${e.det}/6</dd><dt>Latencia media</dt><dd>${isNaN(e.lat)?'—':fmt(e.lat,1)+' s'}</dd><dt>Corrida nula (sin tarea)</dt><dd>${r.nul} de 120 volúmenes con TX = 1</dd></dl>
+  <p class="small">500 semillas distintas: sensibilidad media ${fmt(mcRes.sens*100,1)} %, falsos positivos ${fmt(mcRes.fpr*100,2)} %, ${fmt(mcRes.det,2)} de 6 bloques detectados. La sensibilidad por volumen es ≈ 50 % porque la respuesta tarda en subir y baja antes de terminar el bloque, pero casi todos los bloques se detectan.</p>`;
+  drawVal();}
+
+/* ===== 16. Interfaz ===== */
+const TASKTXT={hand:['imagina cerrar la mano derecha','Imaginando el movimiento'],music:['escucha música','Escuchando música'],image:['mira una imagen','Mirando la imagen']};
+const volIdx=()=>state.t>=T_END?N-1:Math.floor(state.t/TR);
+function nearestDir(p,d){let b=0,bd=-2;for(let v=0;v<p.nV;v++){const k=p.dir[3*v]*d[0]+p.dir[3*v+1]*d[1]+p.dir[3*v+2]*d[2];if(k>bd){bd=k;b=v;}}return b;}
+function nearestPos(p,q){let b=0,bd=1e9;for(let v=0;v<p.nV;v++){const k=Math.hypot(p.pos[3*v]-q[0],p.pos[3*v+1]-q[1],p.pos[3*v+2]-q[2]);if(k<bd){bd=k;b=v;}}return b;}
+
+function interpret(){
+  const s=state.series,st=s.stats,F=state.F,info=state.info,task=TASKTXT[state.task][0],isHand=info.k===1;
+  let h;
+  if(F<0.4)h=`<b>Aquí casi no pasa nada.</b> Cuando el voluntario ${task}, la señal de este punto apenas cambia (≈ ${fmt(F,1)} %) y se queda dentro del ruido. TX casi siempre es 0: esta zona no aporta información para mover la prótesis.`;
+  else if(F<1.5)h=`<b>Responde, pero poco.</b> Con esta tarea la señal sube hasta ≈ ${fmt(F,1)} %, por debajo del umbral de 1.5 %. La zona participa, pero su señal es demasiado débil para dar una orden confiable: TX casi siempre es 0.`;
+  else if(isHand&&state.task==='hand')h=`<b>Esta es la señal que lee la prótesis.</b> Al imaginar el movimiento sube ≈ ${fmt(F,1)} %, por encima de τ = 1.5 %, y se mantiene dos volúmenes seguidos: TX = 1 y la mano se cierra. En reposo la señal vuelve a la línea base y TX = 0.`;
+  else h=`<b>Supera el umbral, pero no es una zona motora.</b> Con esta tarea la señal llega a ≈ ${fmt(F,1)} %, así que TX = 1 en este punto. Aun así la prótesis solo se conecta a la zona de la mano en M1: una señal fuerte en otra zona no significa «mover la mano».`;
+  h+=` Superó el umbral en ${st.det} de 6 bloques; falsos positivos en reposo: ${st.fp} de ${st.nRep} volúmenes (${fmt(st.fpr*100,1)} %).`;
+  if(!state.pre&&st.fp>0)h+=' <b>Sin preprocesar, la deriva del escáner y el ruido causan falsos positivos.</b>';
+  else if(!state.pre)h+=' Sin preprocesar la señal es mucho más ruidosa y deriva con el tiempo.';
+  return h;}
+
+function recompute(){
+  const s=state.sel;if(!s)return;const p=s.part,v=s.v,F=p.F[state.task][v];
+  const seed=1000+(v%9973)*13+(p.key==='cereb'?500000:p.key==='stem'?900000:0)+state.scan*7919;
+  state.F=F;state.info=describe(p,v);state.series=makeSeries(F/100,seed,state.pre);
+  state.roi=makeSeries(brain.F[state.task][state.roiV]/100,4242+state.scan*131,state.pre);
+  $('#rname').textContent=state.info.name;$('#rdesc').textContent=state.info.desc;$('#interp').innerHTML=interpret();
+  const b=state.series.bold,tx=state.series.tx;
+  $('#tbody').innerHTML=Array.from(b,(x,i)=>`<tr><td>${i*TR}</td><td>${fmt(S0*(1+x),0)}</td><td>${fmt(x*100,2)}</td><td>${tx[i]}</td></tr>`).join('');
+  const g=state.series.glm;
+  $('#mkv').innerHTML=`<dt>Vóxel (x, y, z)</dt><dd>(${fmt(state.info.x,0)}, ${fmt(state.info.y,0)}, ${fmt(state.info.z,0)}) mm</dd><dt>Amplitud estimada β₁</dt><dd>${fmt(g.b1*100,2)} %</dd><dt>Amplitud simulada real</dt><dd>${fmt(F,2)} %</dd><dt>Línea base β₀</dt><dd>${fmt(g.b0*100,2)} %</dd><dt>Ruido residual σ</dt><dd>${fmt(g.sigma*100,2)} %</dd><dt>Estadístico t de β₁</dt><dd>${fmt(g.t,1)}</dd>`;
+  lastPills='';dirtyLive=true;}
+let lastPills='';
+function drawLive(){
+  if(!state.series)return;const s=state.series,vi=volIdx(),cv=$('#chart');
+  drawBold(cv,{bold:s.bold,exp:s.exp,tx:s.tx,tau:TAU,cursor:state.t>=T_END?T_END+1:state.t,hov:cv._hov});
+  const i=state.info,sv=S0*(1+s.bold[vi]),pills=`<span class="pill">Vóxel (x, y, z) ≈ <b>(${fmt(i.x,0)}, ${fmt(i.y,0)}, ${fmt(i.z,0)})</b> mm</span><span class="pill">t = <b>${vi*TR} s</b></span><span class="pill">S = <b>${fmt(sv,0)}</b> u.a. (S₀ = 850)</span><span class="pill">ΔBOLD = <b>${fmt(s.bold[vi]*100,1)} %</b></span><span class="pill ${s.tx[vi]?'tx1':''}">TX = <b>${s.tx[vi]}</b></span>`;
+  if(pills!==lastPills){$('#pills').innerHTML=pills;lastPills=pills;}
+  const act=us[vi]===1&&state.t>0;
+  $('#tlabel').innerHTML=`<b>t = ${fmt(Math.min(state.t,T_END),0)} s</b> · ${state.t<=0?'listo para escanear':act?TASKTXT[state.task][1]:'Reposo'}`;
+  $('#play').textContent=state.playing?'⏸ Pausar':state.t>=T_END?'↻ Repetir escaneo':state.t>0?'▶ Continuar':'▶ Iniciar escaneo';}
+cvHover();function cvHover(){const cv=$('#chart');chartHover(cv,null,()=>{dirtyLive=true;});const v=$('#vchart');chartHover(v,null,drawVal);}
+
+function setMode(m){state.mode=m;document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));buildLegend();dirtyColors=true;}
+function buildLegend(){const L=$('#legend');
+  $('#cbar').innerHTML=state.mode==='act'?`<div class="cbar"><div class="g" style="background:${heatCss()}"></div><div class="l"><span>0 %</span><span>τ = 1.5 %</span><span>${fmt(A_HI,1)} %</span></div><span>Color = ΔBOLD (suavizado)</span></div>`:'';
+  L.innerHTML='';LEG.forEach(z=>{const b=document.createElement('button');b.className='chip';b.innerHTML=`<i style="background:${z.c}"></i>${z.l}`;b.onclick=()=>{const p=z.p||brain;selectVertex(p,z.d?nearestDir(p,z.d):nearestPos(p,z.q),true);};L.appendChild(b);});}
+const LEG=[{l:'Mano (M1)',c:ZC.m1k,d:C_M1L},{l:'Sensorial S1',c:ZC.s1,d:unit([0.76,0.64,-0.07])},{l:'Frontal',c:ZC.front,d:unit([0.45,0.40,0.80])},{l:'Parietal',c:ZC.par,d:unit([0.62,0.60,-0.5])},{l:'Visual',c:ZC.occ,d:unit([0.30,0.22,-0.93])},{l:'Auditiva',c:ZC.temp,d:unit([0.88,-0.10,0.05])},{l:'Cerebelo',c:ZC.cereb,p:cereb,q:[0.30,-0.58,-0.72]}];
+
+function startScan(){state.t=0;state.playing=true;grip=0;setMode('act');timeChanged();}
+$('#play').onclick=()=>{if(state.playing)state.playing=false;else{if(state.t>=T_END-0.01)state.t=0;state.playing=true;setMode('act');}timeChanged();};
+$('#time').oninput=e=>{state.t=+e.target.value;state.playing=false;timeChanged();};
+$('#speed').onchange=e=>{state.speed=+e.target.value;};
+document.querySelectorAll('.mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b));state.task=b.dataset.task;recompute();startScan();});
+$('#pre').onchange=e=>{state.pre=e.target.checked;recompute();};
+$('#rescan').onclick=()=>{state.scan++;recompute();startScan();};
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));
+  if(b.dataset.tab==='t2'){drawZeeman();drawTE();}if(b.dataset.tab==='t4')renderVal();});
+document.querySelectorAll('#b0sel button').forEach(b=>b.onclick=()=>{B0=+b.dataset.b;document.querySelectorAll('#b0sel button').forEach(x=>x.classList.toggle('on',x===b));drawZeeman();});
+$('#te').oninput=drawTE;$('#vrun').onclick=renderVal;$('#vseed').onchange=renderVal;
+window.addEventListener('resize',()=>{dirtyLive=true;drawVal();});
+
+/* ===== 17. Arranque ===== */
+state.roiV=nearestDir(brain,C_M1L);
+buildLegend();setGrip(0);resize();placeCamera();
+selectVertex(brain,state.roiV,false);
+updateColors();dirtyColors=false;
+window.__sim={state,timeChanged,setMode,selectVertex,brain,cereb,stem,cam,pick,describe,flyTo,renderVal};
+requestAnimationFrame(frame);
+if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))setTimeout(()=>{if(state.t===0&&!state.playing)startScan();},900);
+})();
+</script>
+</body>
+</html>
